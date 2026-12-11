@@ -102,6 +102,10 @@ async function beginAnimation() {
     }
 
     pageDisplay.value = 'flex';
+    // immediate 模式：内容随动画开始同步渲染，动画结束时内容已就绪，消除动画期与挂载期的空白
+    if (props.contentTiming === 'immediate') {
+        showContent.value = true;
+    }
     await utils.sleep(50);
     let animation = uni.createAnimation(animationProp.value);
     let overlayAnimation = uni.createAnimation(animationProp.value);

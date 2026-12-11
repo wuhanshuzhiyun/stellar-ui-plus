@@ -74,7 +74,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show1 = true" width="100%">默认(单个日期)</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show1" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show1" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar @confirm="handleConfirm" />
                         </div>
@@ -83,7 +83,7 @@ const signs = reactive<{ [key: string]: SignType }>({
 
                 <view class="demo-code">
                     <ste-button @click="show2 = true" width="100%">多个日期</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show2" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show2" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="multiple" @confirm="handleConfirm" />
                         </div>
@@ -92,7 +92,7 @@ const signs = reactive<{ [key: string]: SignType }>({
 
                 <view class="demo-code">
                     <ste-button @click="show3 = true" width="100%">日期范围</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show3" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show3" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="range" @confirm="handleConfirm" />
                         </div>
@@ -103,7 +103,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show4 = true" width="100%">自定义主题色</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show4" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show4" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar color="#ff0000" @confirm="handleConfirm" />
                         </div>
@@ -111,7 +111,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show5 = true" width="100%">自定义文案</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show5" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show5" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="range" title="酒店预约" startText="住店" endText="离店" @confirm="handleConfirm" />
                         </div>
@@ -119,7 +119,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show14 = true" width="100%">隐藏区间文案</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show14" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show14" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="range" :showRangeText="false" @confirm="handleConfirm" />
                         </div>
@@ -127,7 +127,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show15 = true" width="100%">自定义区间背景色</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show15" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show15" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="range" color="#0284c7" rangeColor="#e0f2fe" @confirm="handleConfirm" />
                         </div>
@@ -138,7 +138,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show6 = true" width="100%">日期最大范围</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show6" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show6" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="range" minDate="2026-05-10" maxDate="2026-05-20" view-start="2026-01" view-end="2026-12" @confirm="handleConfirm" />
                         </div>
@@ -146,7 +146,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show7 = true" width="100%">多选数量限制</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show7" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show7" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="multiple" :maxCount="5" @confirm="handleConfirm" />
                         </div>
@@ -154,7 +154,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show8 = true" width="100%">范围数量限制</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show8" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show8" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar mode="range" :maxRange="5" @confirm="handleConfirm" />
                         </div>
@@ -162,7 +162,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show9 = true" width="100%">默认选择日期</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show9" height="60vh" position="bottom">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show9" height="60vh" position="bottom">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar :list="[Date.now()]" @confirm="handleConfirm" />
                         </div>
@@ -170,7 +170,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show10 = true" width="100%">默认展示月份</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show10" position="bottom" height="60vh" @open-after="setViewMonth">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show10" position="bottom" height="60vh" @open-after="setViewMonth">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar ref="defaultMonth" :infinite="false" minDate="2024-05-20" maxDate="2024-08-01" @confirm="handleConfirm" />
                         </div>
@@ -178,7 +178,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show11 = true" width="100%">隐藏确定按钮</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show11" position="bottom" height="60vh">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show11" position="bottom" height="60vh">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar :infinite="false" minDate="2024-05-20" maxDate="2024-08-01" @select="handleConfirm" :showConfirm="false" />
                         </div>
@@ -186,7 +186,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show12 = true" width="100%">只读</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show12" position="bottom" height="60vh">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show12" position="bottom" height="60vh">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar :infinite="false" minDate="2024-05-20" maxDate="2024-06-10" readonly :list="['2024-05-21']" />
                         </div>
@@ -194,7 +194,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show13 = true" width="100%">隐藏背景月份</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show13" position="bottom" height="60vh">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show13" position="bottom" height="60vh">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar :showMark="false" @select="handleConfirm" />
                         </div>
@@ -202,7 +202,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show16 = true" width="100%">自定义月份标题(YYYY-MM)</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show16" position="bottom" height="60vh">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show16" position="bottom" height="60vh">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar monthFormatter="YYYY-MM" @select="handleConfirm" />
                         </div>
@@ -210,7 +210,7 @@ const signs = reactive<{ [key: string]: SignType }>({
                 </view>
                 <view class="demo-code">
                     <ste-button @click="show17 = true" width="100%">前后无限滚动(虚拟列表)</ste-button>
-                    <ste-popup :keepContent="false" v-model:show="show17" position="bottom" height="60vh" @open-after="setInfiniteMonth">
+                    <ste-popup :keepContent="false" contentTiming="immediate" v-model:show="show17" position="bottom" height="60vh" @open-after="setInfiniteMonth">
                         <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                             <ste-calendar ref="infiniteMonth" infinite :infiniteYears="10" @confirm="handleConfirm" />
                         </div>

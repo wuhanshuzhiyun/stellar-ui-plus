@@ -182,6 +182,25 @@
 </template>
 ```
 
+## 内容渲染时机
+
+默认 `contentTiming="after"`：内容在动画结束后渲染，动画最流畅，但低端机内容区空白时间 = 动画时长 + 内容首次渲染时长。
+
+设置 `contentTiming="immediate"`：内容随动画开始同步渲染，内容与弹窗一起出现，消除动画期与挂载期的空白。适合日历、表格等轻量虚拟内容；动画期间渲染可能轻微掉帧。
+
+```html
+<script setup lang="ts">
+    import { ref } from 'vue';
+    const timingShow = ref(false);
+</script>
+<template>
+    <ste-button @click="timingShow = true">显示</ste-button>
+    <ste-popup v-model:show="timingShow" width="300" height="300" contentTiming="immediate">
+        <view class="popup-content">内容与弹窗同步出现</view>
+    </ste-popup>
+</template>
+```
+
 ## 异步关闭
 
 监听关闭事件，通过执行事件抛出的`allowStop`方法阻止关闭，等待异步操作完成后，当可关闭时再执行`resolve`方法

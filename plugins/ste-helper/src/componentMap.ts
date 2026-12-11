@@ -6934,6 +6934,12 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "description": "隐藏后是否不销毁弹窗内容元素",
                 "type": "boolean",
                 "default": true
+            },
+            {
+                "name": "contentTiming",
+                "description": "内容渲染时机：after 动画结束后渲染（默认，动画最流畅）；immediate 动画开始即同步渲染，内容与弹窗一起出现，消除动画期空白，适合日历等轻量内容，低端机动画可能轻微掉帧",
+                "type": "string",
+                "default": "after"
             }
         ],
         "events": [

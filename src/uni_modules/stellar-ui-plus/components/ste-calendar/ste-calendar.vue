@@ -5,16 +5,19 @@
  * 无论支持 10 年、50 年还是 100 年的前后无限滚动，DOM 树中始终仅渲染视口及缓冲区的极少量月份（5~7个月）
  * 彻底杜绝全量 DOM 膨胀与 JS 堆内存暴涨导致的微信小程序/App端 OOM 崩溃闪退
  *
- * 策略二自适应就绪与定位防护机制：
- * 1. 采用物理尺寸自适应探测器（probeContainerLayout），自动识别组件是否处于未展开的弹窗中，容器真实具备高度后再下发精准滚动；
- * 2. 初始中心月份索引（currentCenterIndex）实时基于 defaultDate 精准初始化，确保第一帧即对齐当前月，绝非十年前；
- * 3. 引入定位互斥锁（isLocating），在容器就绪与滚动定位期间严格拦截原生滚动组件派发的 0px 虚假滚动，杜绝月份被篡改倒退；
- * 4. 800ms 强制兜底超时机制，确保在任何宿主环境下均秒级展现。
+ * 定位机制（v2 统一绝对坐标系）：
+ * 1. 所有月份的 top/end 由纯数学前缀和推导，渲染窗口的 paddingTop 与 scrollTop 共享同一坐标系；
+ * 2. 首帧即将 contentScrollTop 初始化为目标月（defaultDate，默认当前年月）的绝对 top，无需等待观察器；
+ * 3. 弹窗等延迟展开场景，由 IntersectionObserver 在容器首次可见时补一次定位；
+ * 4. 用户滚动时二分查找推导当前月份，动态滑动窗口前后加载月份，全程无遮罩、无轮询、无兜底 timer。
  */
 import { watch, onMounted, computed, nextTick, onUnmounted, ref, getCurrentInstance } from 'vue';
 import { useColorStore } from '../../store/color';
 let { getColor } = useColorStore();
 import { formatDate, generateMonthMetas, generateSingleMonthData, type DateType, type WeekType, type MonthMeta } from './date';
+// #ifdef MP
+import { resolveForcedScrollTop } from './date';
+// #endif
 import type { Dayjs } from '../../types/index';
 import utils from '../../utils/utils';
 import useData from './useData';
@@ -33,6 +36,12 @@ const ROW_HEIGHT_COMPACT = 80;
 const MONTH_HEADER_HEIGHT = 80;
 /** 视口月份切换定位防抖延迟 (ms) */
 const VIEW_MONTH_DELAY = 50;
+/** 小程序定位验证：写入后判定实际滚动位置的延迟 (ms) */
+const SCROLL_VERIFY_DELAY_MS = 200;
+/** 小程序定位验证：实际 scrollTop 与目标的容差 (px) */
+const SCROLL_VERIFY_TOLERANCE = 4;
+/** 小程序定位验证：最大重写次数 */
+const SCROLL_VERIFY_MAX_RETRY = 4;
 
 /** 星期头部展示文案列表 */
 const weekTexts = ['日', '一', '二', '三', '四', '五', '六'];
@@ -116,7 +125,7 @@ const cmpMonthMetasInfo = computed(() => {
 /** 是否展示底部确定按钮 */
 const cmpShowConfirm = computed(() => props.showConfirm && !props.readonly);
 
-const { initing, startDate, setStartDate, endDate, setEndDate, dataList, setDataList, contentScrollTop, scrollTop, viewDate, viewMonth } = useData();
+const { startDate, setStartDate, endDate, setEndDate, dataList, setDataList, contentScrollTop, scrollTop, viewDate, viewMonth } = useData();
 
 const emits = defineEmits<{
     (e: 'select', days: (string | number)[], day: string | number): void;
@@ -139,19 +148,39 @@ const rootRef = ref<any>(null);
 // 在 setup 顶层获取实例代理，供跨端观察器使用
 const instance = getCurrentInstance();
 
-// ================= 定位互斥锁与中心索引精准同步 =================
+// ================= 程序化滚动过渡标志 =================
 /**
- * 是否正处于程序化定位或容器未就绪阶段
- * 加锁可彻底防止在 App 端与小程序初始化渲染阶段，原生 ScrollView 派发的 0px 虚假滚动事件篡改当前月份
+ * 程序化写入 scrollTop 后的短暂稳定期：此期间忽略 scroll-view 派发的过渡事件，
+ * 避免其把二分推导的月份临时回退。仅覆盖一次写入后的 300ms，绝不长期持有。
  */
-let isLocating = true;
-let locateTimer: ReturnType<typeof setTimeout> | null = null;
+let isProgrammaticScroll = false;
+let settleTimer: ReturnType<typeof setTimeout> | null = null;
+const SCROLL_SETTLE_MS = 300;
 
-const clearLocateTimer = () => {
-    if (locateTimer) {
-        clearTimeout(locateTimer);
-        locateTimer = null;
+const clearSettleTimer = () => {
+    if (settleTimer) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
     }
+};
+
+/** 最近一次原生 scroll 事件回传的实际 scrollTop（null 表示尚无事件）；小程序定位验证以此判定写入是否落盘 */
+let lastNativeScrollTop: number | null = null;
+
+/**
+ * 重新进入程序化滚动过渡期：上锁并重置解锁计时。
+ * doScroll 与小程序定位验证重写共用，保证重写产生的过渡 scroll 事件也被过滤，
+ * 避免其把二分推导的中心月份临时拉偏。
+ */
+const holdProgrammaticScroll = () => {
+    clearSettleTimer();
+    isProgrammaticScroll = true;
+    // 测试环境无原生滚动，由调用方立即解锁
+    if (process.env.NODE_ENV === 'test') return;
+    settleTimer = setTimeout(() => {
+        isProgrammaticScroll = false;
+        settleTimer = null;
+    }, SCROLL_SETTLE_MS);
 };
 
 /**
@@ -165,10 +194,19 @@ const getInitialCenterIndex = (): number => {
     return index >= 0 ? index : 0;
 };
 
-/** 当前处于可视区域中心/顶部的月份元数据索引，确保第一帧直接对齐当前目标月，杜绝渲染 10 年前 */
+/** 当前可视中心月份索引，setup 阶段即对齐目标月，首帧窗口直接落在目标月 */
 const currentCenterIndex = ref(getInitialCenterIndex());
 
-/** 跨端原生节点寻址目标 ID（用于 scroll-into-view 强协同定位，彻底杜绝纯数值 scroll-top 在 App 端失效导致空白） */
+// 首帧即将 scroll-top 设为目标月的绝对位置，避免从列表顶部（10 年前的空白占位）开始渲染。
+// scrollTop 与 paddingTop 共享 metas 绝对坐标系，视口第一帧即对准当前年月。
+const initialMeta = cmpMonthMetasInfo.value.metas[currentCenterIndex.value];
+if (initialMeta) {
+    contentScrollTop.value = initialMeta.top;
+    scrollTop.value = initialMeta.top;
+    viewMonth.value = initialMeta.key;
+}
+
+/** 跨端原生节点寻址目标 ID（scroll-into-view 兜底，杜绝纯数值 scroll-top 在 App 端失效） */
 const scrollTargetId = ref('');
 
 /**
@@ -211,9 +249,9 @@ const visibleSlice = computed(() => {
         };
     }
 
-    // 当非无限滚动且总月份数较小（<= 12 个月，如普通跨年范围或 Demo 6 单年展示）时，直接全量渲染，无需虚拟切片
-    // paddingTop 恒等于 0，不仅消除了不必要的切片开销，更从物理结构上彻底根治了 App 端弹窗内 0px 空白屏风险
-    if (!props.infinite && metas.length <= 12) {
+    // 默认始终启用虚拟切片：即使仅 12 个月也只渲染视口及缓冲区，避免 441 个格子常驻 DOM
+    // virtualize=false 为逃生舱，供个别端出现占位异常时回退到全量渲染
+    if (props.virtualize === false) {
         return {
             startIndex: 0,
             endIndex: metas.length - 1,
@@ -225,13 +263,16 @@ const visibleSlice = computed(() => {
 
     const buffer = props.bufferCount || 3;
     const center = Math.max(0, Math.min(metas.length - 1, currentCenterIndex.value));
+    const totalHeight = cmpMonthMetasInfo.value.totalHeight;
+
+    // 统一绝对坐标系：切片中心的前后缓冲区 + 精确的上下占位。
+    // paddingTop 必须与 scrollTop 共享同一坐标系，否则滚动定位会错位到空白区。
     const startIndex = Math.max(0, center - buffer);
     const endIndex = Math.min(metas.length - 1, center + buffer);
 
     // 上方占位高度：切片起始月之前的全部月份高度累加值（对应起始月的 top）
     const paddingTop = startIndex > 0 ? metas[startIndex].top : 0;
     // 下方占位高度：总高度减去切片截止月的 end
-    const totalHeight = cmpMonthMetasInfo.value.totalHeight;
     const paddingBottom = Math.max(0, totalHeight - metas[endIndex].end);
 
     return {
@@ -263,114 +304,158 @@ const visibleMonthDatas = computed(() => {
  * @param top 目标垂直滚动距离 (px)
  * @param _viewMonth 目标月份键值 (YYYY-MM)
  */
-const doScroll = (top: number, _viewMonth: string) => {
-    isLocating = true;
-    clearLocateTimer();
+/**
+ * 将视图定位到指定月份（统一绝对坐标系）
+ * scroll-top 数值通道为主，scroll-into-view 作为跨端兜底；两者共享 metas 的绝对 top
+ */
+// #ifdef MP
+/** 小程序定位验证定时器，onUnmounted 时清理 */
+let verifyTimer: ReturnType<typeof setTimeout> | null = null;
+const clearVerifyTimer = () => {
+    if (verifyTimer) {
+        clearTimeout(verifyTimer);
+        verifyTimer = null;
+    }
+};
 
-    // 单元测试 JSDOM 环境下无原生 scrollHeight，直接完成状态对齐，杜绝 unhandled rejection 异常
+/**
+ * 小程序端写入 scroll-top：同值时先写极小偏移制造真实变更，下一帧再写回目标值。
+ * 小程序 scroll-view 首次布局前写入会被忽略，且相同数值不会下发到原生节点。
+ */
+const applyScrollTopMp = (top: number, monthKey: string) => {
+    const forced = resolveForcedScrollTop(contentScrollTop.value, top);
+    contentScrollTop.value = forced.value;
+    if (forced.needFollowUp) {
+        // 偏移帧清空 scroll-into-view，避免它覆盖 scroll-top 数值通道；回写帧再恢复兜底
+        scrollTargetId.value = '';
+        nextTick(() => {
+            contentScrollTop.value = top;
+            scrollTargetId.value = `month-${monthKey}`;
+        });
+    } else {
+        scrollTargetId.value = `month-${monthKey}`;
+    }
+};
+
+/**
+ * 小程序端定位落盘验证（事件驱动）：
+ * 写入生效时 scroll-view 必然派发 scroll 事件并回传实际位置，故以
+ * 「验证窗口内 scroll 事件回传值是否≈目标」判定写入是否落盘，
+ * 不依赖 SelectorQuery 节点查询（其 .in() 作用域在部分端不可靠）。
+ * 未到位则重新上锁并重写，到位即停。
+ *
+ * 注意：不按「native 非 0 且偏离目标」判定为用户滚动而放弃——
+ * 首帧大 scroll-top 在占位高度未渲染时会被钳制到很小的位置并触发 scroll 事件，
+ * 该事件同样表现为“非 0 且偏离目标”，必须重写才能恢复；
+ * 验证窗口仅约 1s，弹窗刚展开期间用户主动滚动的概率极低，误拉回代价可接受。
+ */
+const startScrollVerify = (top: number, monthKey: string) => {
+    clearVerifyTimer();
+    if (process.env.NODE_ENV === 'test') return;
+    lastNativeScrollTop = null; // 只采信验证窗口内的滚动事件
+    const probe = (attempt: number) => {
+        verifyTimer = setTimeout(() => {
+            const native = lastNativeScrollTop;
+            // 已到位：停止
+            if (native !== null && Math.abs(native - top) <= SCROLL_VERIFY_TOLERANCE) return;
+            // 重试超限：放弃，维持现状
+            if (attempt >= SCROLL_VERIFY_MAX_RETRY) return;
+            // 未到位（含首帧钳制）：重写并继续验证
+            holdProgrammaticScroll();
+            applyScrollTopMp(top, monthKey);
+            probe(attempt + 1);
+        }, SCROLL_VERIFY_DELAY_MS);
+    };
+    probe(0);
+};
+// #endif
+
+const doScroll = (top: number, monthKey: string) => {
+    holdProgrammaticScroll();
+    scrollTop.value = top;
+    viewMonth.value = monthKey;
+
+    // 测试环境无原生滚动，保持同步写入并立即结束过渡期
     if (process.env.NODE_ENV === 'test') {
-        scrollTop.value = top;
         contentScrollTop.value = top;
-        scrollTargetId.value = `month-${_viewMonth}`;
-        viewMonth.value = _viewMonth;
-        initing.value = false;
-        isLocating = false;
+        scrollTargetId.value = `month-${monthKey}`;
+        isProgrammaticScroll = false;
         return;
     }
 
-    const targetId = `month-${_viewMonth}`;
+    // #ifdef MP
+    // 小程序：同值不下发，先偏移制造真实变更再回写（详见 applyScrollTopMp），
+    // 并在写入后以 scroll 事件回传值验证是否落盘，未到位则有限重写（详见 startScrollVerify）
+    applyScrollTopMp(top, monthKey);
+    // #endif
 
-    // 跨端双通道强协同机制：
-    // 1. 先临时微调偏移量迫使 Vue 响应式数据变更生效，杜绝值未变导致 App 原生层忽略滚动指令
-    scrollTargetId.value = '';
-    contentScrollTop.value = top > 1 ? top - 1 : top + 1;
-
-    nextTick(() => {
-        try {
-            contentScrollTop.value = top;
-            scrollTop.value = top;
-            scrollTargetId.value = targetId;
-            viewMonth.value = _viewMonth;
-            initing.value = false;
-        } catch (_) {}
-
-        clearLocateTimer();
-        // 预留 300ms 滚动过渡缓冲期，平稳后解锁对用户滑动的监听
-        locateTimer = setTimeout(() => {
-            isLocating = false;
-        }, 300);
-    });
+    // #ifndef MP
+    // APP / H5 保持原有的直写逻辑，不受小程序兼容改动影响
+    contentScrollTop.value = top;
+    scrollTargetId.value = `month-${monthKey}`;
+    // #endif
 };
 
-// ================= 策略二：内部物理尺寸自适应探测器 =================
-/** 容器物理布局是否已真实就绪（高度 > 0 且在文档流中） */
-let isLayoutReady = false;
-let pendingScrollTop: number | null = null;
-let probeTimer: ReturnType<typeof setInterval> | null = null;
-let probeCount = 0;
-const MAX_PROBE_COUNT = 15; // 最多轮询探测 15 次（约 1.5 秒）
-
-const stopProbe = () => {
-    if (probeTimer) {
-        clearInterval(probeTimer);
-        probeTimer = null;
-    }
+/** 定位到某月：同步中心索引并下发滚动 */
+const locateToMonth = (monthKey: string) => {
+    const meta = cmpMonthMetasInfo.value.metaMap[monthKey];
+    if (!meta) return;
+    const index = cmpMonthMetasInfo.value.metas.findIndex(m => m.key === monthKey);
+    if (index >= 0) currentCenterIndex.value = index;
+    doScroll(meta.top, monthKey);
+    // #ifdef MP
+    // 小程序冷启动布局慢，写入后验证是否真正落盘，未到位则有限重写
+    startScrollVerify(meta.top, monthKey);
+    // #endif
 };
 
-/**
- * 探测日历容器真实物理尺寸
- * 针对 App 端与弹窗展开场景，只有当容器具备真实高度（height > 0）时才下发真实滚动，杜绝因容器未展开导致的滚动丢失与空白屏
- */
-const probeContainerLayout = (callback?: () => void) => {
-    try {
-        const query = uni.createSelectorQuery().in(instance?.proxy);
-        query
-            .select(`#${elId}`)
-            .boundingClientRect((data: any) => {
-                if (data && data.height > 0) {
-                    isLayoutReady = true;
-                    stopProbe();
-                    if (callback) {
-                        callback();
-                    } else if (pendingScrollTop !== null) {
-                        const top = pendingScrollTop;
-                        const _viewMonth = viewDate.value.format('YYYY-MM');
-                        pendingScrollTop = null;
-                        doScroll(top, _viewMonth);
-                    }
-                }
-            })
-            .exec();
-    } catch (_) {}
-};
-
+// ================= 弹窗延迟展开补定位 =================
 let observer: any = null;
+let observerTimer: ReturnType<typeof setTimeout> | null = null;
 /**
- * 启动跨平台可见性监听观察器
- * 确保在隐藏弹窗展开后，能够自发触发滚动定位，彻底杜绝弹窗未展开时滚动失效导致的空白屏
+ * 观察器回调状态：null=尚未回调过。
+ * 不能以 true 为初始值——组件在隐藏弹窗内挂载时元素不存在，观察器不会回调 false，
+ * 首次打开弹窗时的首次回调就是 true，旧逻辑会因此错过这次最关键的补定位时机（首开空白根因）。
+ */
+let isVisible: boolean | null = null;
+
+/**
+ * 可见性变化统一处理：
+ * 从不可见（或首次出现）变为可见时，若内部滚动不在当前浏览月范围内
+ * （隐藏期 scroll-top 写入静默失效的典型表现：native=null/0），补一次定位；
+ * 已在当前浏览月范围内则尊重现状，避免页面滚动往复时打断用户位置。
+ * 补定位目标用 viewMonth（由滚动实时维护的当前浏览月），而非初始目标月 viewDate。
+ */
+const handleVisibilityChange = (nowVisible: boolean) => {
+    const wasVisible = isVisible;
+    isVisible = nowVisible;
+    if (!nowVisible) {
+        // 元素隐藏/销毁后原 native 位置已无意义，重置以促使下次可见时重新校验
+        lastNativeScrollTop = null;
+        return;
+    }
+    if (wasVisible === true) return;
+    const monthKey = viewMonth.value || viewDate.value.format('YYYY-MM');
+    const meta = cmpMonthMetasInfo.value.metaMap[monthKey];
+    if (!meta) return;
+    const native = lastNativeScrollTop;
+    if (native !== null && native >= meta.top - SCROLL_VERIFY_TOLERANCE && native <= meta.end + SCROLL_VERIFY_TOLERANCE) {
+        return;
+    }
+    locateToMonth(monthKey);
+};
+
+/**
+ * 启动可见性观察器：在组件从不可见变为可见时补定位。
+ * 首帧定位写入在隐藏容器内会静默失效（无 scroll 事件），必须等可见后补写。
  */
 const startObserver = () => {
     // #ifdef H5
     if (typeof IntersectionObserver !== 'undefined' && rootRef.value) {
-        // H5 环境原生支持对 DOM 元素直接监听，隐藏节点不报警告，可见后自动恢复滚动
         const el = rootRef.value.$el ?? rootRef.value;
         if (el) {
             observer = new IntersectionObserver(entries => {
-                const visible = entries[0]?.isIntersecting;
-                if (visible) {
-                    isLayoutReady = true;
-                    stopProbe();
-                    const _viewMonth = viewDate.value.format('YYYY-MM');
-                    const metasInfo = cmpMonthMetasInfo.value;
-                    const targetMeta = metasInfo.metaMap[_viewMonth];
-                    if (targetMeta) {
-                        const targetIndex = metasInfo.metas.findIndex(m => m.key === _viewMonth);
-                        if (targetIndex >= 0) {
-                            currentCenterIndex.value = targetIndex;
-                        }
-                        doScroll(targetMeta.top, _viewMonth);
-                    }
-                }
+                handleVisibilityChange(Boolean(entries[0]?.isIntersecting));
             });
             observer.observe(el);
             return;
@@ -378,36 +463,29 @@ const startObserver = () => {
     }
     // #endif
 
-    // 小程序端及 App 端采用延时启动监听机制，确保原生组件节点已挂载，避免抛出 Node not found
-    setTimeout(() => {
+    observerTimer = setTimeout(() => {
         try {
             const proxy = instance?.proxy;
             observer = uni.createIntersectionObserver(proxy).relativeToViewport();
             observer.observe(`#${elId}`, (res: any) => {
-                const visible = res.intersectionRatio > 0;
-                if (visible) {
-                    isLayoutReady = true;
-                    stopProbe();
-                    const _viewMonth = viewDate.value.format('YYYY-MM');
-                    const metasInfo = cmpMonthMetasInfo.value;
-                    const targetMeta = metasInfo.metaMap[_viewMonth];
-                    if (targetMeta) {
-                        const targetIndex = metasInfo.metas.findIndex(m => m.key === _viewMonth);
-                        if (targetIndex >= 0) {
-                            currentCenterIndex.value = targetIndex;
-                        }
-                        doScroll(targetMeta.top, _viewMonth);
-                    }
-                }
+                handleVisibilityChange(res.intersectionRatio > 0);
             });
-        } catch (_) {}
+        } catch (_) {
+            // 观察器不可用：保持默认可见状态，首帧定位已足够
+        }
     }, 50);
 };
 
 onUnmounted(() => {
     clearViewTimer();
-    clearLocateTimer();
-    stopProbe();
+    clearSettleTimer();
+    // #ifdef MP
+    clearVerifyTimer();
+    // #endif
+    if (observerTimer) {
+        clearTimeout(observerTimer);
+        observerTimer = null;
+    }
     if (observer) {
         observer.disconnect?.();
         observer.unobserve?.();
@@ -424,16 +502,7 @@ const showMonth = (date?: DateType) => {
     if (newDate.format('YYYY-MM-DD') !== viewDate.value.format('YYYY-MM-DD')) {
         viewDate.value = newDate;
     }
-    initing.value = true;
     clearViewTimer();
-
-    // 强制超时兜底：若 800ms 后仍未就绪，强制解除透明遮罩，保证界面立即可见
-    setTimeout(() => {
-        if (initing.value) {
-            initing.value = false;
-            isLocating = false;
-        }
-    }, 800);
 
     viewTimer = setTimeout(() => {
         if (props.minDate && props.maxDate) {
@@ -447,33 +516,12 @@ const showMonth = (date?: DateType) => {
                 viewDate.value = utils.dayjs(props.maxDate);
             }
         }
-        const _viewMonth = viewDate.value.format('YYYY-MM');
-        const metasInfo = cmpMonthMetasInfo.value;
-        const targetMeta = metasInfo.metaMap[_viewMonth];
-        if (!targetMeta) {
-            initing.value = false;
-            isLocating = false;
-            return;
-        }
+        const monthKey = viewDate.value.format('YYYY-MM');
+        if (!cmpMonthMetasInfo.value.metaMap[monthKey]) return;
 
-        // 同步更新切片中心月份索引，确保目标月份及其缓冲区在滚动前已切入 DOM
-        const targetIndex = metasInfo.metas.findIndex(m => m.key === _viewMonth);
-        if (targetIndex >= 0) {
-            currentCenterIndex.value = targetIndex;
-        }
-
-        const top = targetMeta.top;
-
-        // 若当前容器未标记就绪，立即主动探测一次容器尺寸，若已展开（height > 0）则直接执行滚动
-        if (!isLayoutReady) {
-            pendingScrollTop = top;
-            probeContainerLayout(() => {
-                pendingScrollTop = null;
-                doScroll(top, _viewMonth);
-            });
-            return;
-        }
-        doScroll(top, _viewMonth);
+        // 直接定位：首帧窗口已对齐目标月；隐藏弹窗内 scroll-top 可能暂时无效，
+        // 观察器会在容器可见后用 viewDate 补一次，因此无需暂存状态。
+        locateToMonth(monthKey);
     }, VIEW_MONTH_DELAY);
 };
 
@@ -594,31 +642,14 @@ const confirm = () => {
 
 onMounted(() => {
     startObserver();
+    // #ifdef MP
+    // 挂载即直连定位一次，不等 50ms 防抖；写入无效由验证链自愈
+    const mountKey = viewDate.value.format('YYYY-MM');
+    if (cmpMonthMetasInfo.value.metaMap[mountKey]) {
+        locateToMonth(mountKey);
+    }
+    // #endif
     showMonth();
-
-    // 策略二自适应就绪：每 100ms 探测一次容器是否展开并具备物理尺寸
-    stopProbe();
-    probeCount = 0;
-    probeTimer = setInterval(() => {
-        probeCount++;
-        probeContainerLayout();
-        if (isLayoutReady || probeCount >= MAX_PROBE_COUNT) {
-            stopProbe();
-            // 若达到最大探测次数仍未检测到（极端兜底），强制放行并对齐
-            if (!isLayoutReady) {
-                isLayoutReady = true;
-                if (pendingScrollTop !== null) {
-                    const top = pendingScrollTop;
-                    const _viewMonth = viewDate.value.format('YYYY-MM');
-                    pendingScrollTop = null;
-                    doScroll(top, _viewMonth);
-                } else {
-                    initing.value = false;
-                    isLocating = false;
-                }
-            }
-        }
-    }, 100);
 });
 
 defineExpose({ showMonth });
@@ -630,9 +661,11 @@ defineExpose({ showMonth });
 const onScroll = (e: any) => {
     const st = e.detail?.scrollTop ?? 0;
     scrollTop.value = st;
+    lastNativeScrollTop = st;
 
-    // 当正处于程序化定位滚动中或容器尚未就绪，拦截偶发的 0px 或中间过渡滚动事件，避免当前月份被误篡改
-    if (isLocating || !isLayoutReady) {
+    // 仅在程序化写入 scrollTop 后的短暂稳定期忽略过渡事件；
+    // 不依赖可见性状态，任何情况下滚动都能更新切片，杜绝滚到空白区
+    if (isProgrammaticScroll) {
         return;
     }
 
@@ -654,7 +687,7 @@ const onScroll = (e: any) => {
 </script>
 
 <template>
-    <view ref="rootRef" :id="elId" class="ste-calendar-root" :style="[cmpRootStyle, { opacity: initing ? 0 : 1 }]">
+    <view ref="rootRef" :id="elId" class="ste-calendar-root" :style="cmpRootStyle">
         <view v-if="showTitle" class="calendar-title">{{ title }}</view>
         <view class="week-head">
             <view class="week-row">

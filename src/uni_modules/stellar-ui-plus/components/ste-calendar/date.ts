@@ -224,6 +224,24 @@ export function generateMonthMetas(
 }
 
 /**
+ * 计算为了强制原生 scroll-view 响应而应写入的 scroll-top 值。
+ * 小程序 scroll-view 首次布局前会忽略 scroll-top，且对相同数值不下发到原生节点；
+ * 当目标值与当前值相同时先写入一个极小偏移，下一帧再由调用方写回目标值。
+ * @param current 当前绑定的 scroll-top
+ * @param target 目标 scroll-top
+ * @param nudge 微小偏移量（默认 2px，肉眼不可见）
+ * @returns value 本次应写入的值；needFollowUp 是否需要在下一帧写回 target
+ */
+export function resolveForcedScrollTop(current: number, target: number, nudge = 2): { value: number; needFollowUp: boolean } {
+  if (current === target) {
+    // 目标在顶部时改为正向偏移，避免 Math.max(0, 0-2) 仍为 0 导致无真实变更
+    const value = target > 0 ? Math.max(0, target - nudge) : nudge
+    return { value, needFollowUp: true }
+  }
+  return { value: target, needFollowUp: false }
+}
+
+/**
  * 按需生成单个月份的详细单元格数据（滑动窗口虚拟化专用）
  * 仅在月份进入可视视口或预热缓冲区时动态构建其星期与天数对象，离开时即可被 GC 回收
  *

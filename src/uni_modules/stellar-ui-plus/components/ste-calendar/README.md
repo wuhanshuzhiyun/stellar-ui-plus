@@ -9,6 +9,7 @@
 - 属性`height`用于设置日历的高度，单位为`rpx`，默认`100%`
 - 属性`showTitle`用于设置是否显示日历的标题，默认`true`
 - 属性`title`用户设置日历的标题，默认`日期选择`
+- 日历默认开启前后无限滚动（`infinite=true`）并定位到当前年月（`defaultDate` 默认当天）
 - 事件`confirm`用于监听用户点击确定按钮事件，参数为选中的日期数组
 
 ```html
@@ -28,6 +29,8 @@
 
 ## 结合弹窗使用
 
+日历在弹窗内建议显式设置 `:keepContent="false"`，让弹窗关闭后销毁内容，避免隐藏状态下多个日历实例常驻 DOM。组件内部基于可见性观察器定位，弹窗展开、节点进入视口后会自动对齐目标月份，无需手动干预滚动距离。
+
 ## 基础使用
 
 ```html
@@ -46,7 +49,7 @@
 <template>
     <ste-button @click="show = true">默认(单个日期)</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -74,7 +77,7 @@
 <template>
     <ste-button @click="show = true">多个日期</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="multiple" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -102,7 +105,7 @@
 <template>
     <ste-button @click="show = true">日期范围</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="range" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -129,7 +132,7 @@
 <template>
     <ste-button @click="show = true">自定义主题色</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar color="#3478f6" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -158,7 +161,7 @@
 <template>
     <ste-button @click="show = true">自定义文案</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="range" title="酒店预约" startText="住店" endText="离店" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -186,7 +189,7 @@
 <template>
     <ste-button @click="show = true">隐藏区间文案（紧凑尺寸）</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="range" :showRangeText="false" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -214,7 +217,7 @@
 <template>
     <ste-button @click="show = true">自定义区间背景色</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="range" color="#0284c7" rangeColor="#e0f2fe" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -244,7 +247,7 @@
 <template>
     <ste-button @click="show = true">日期最大范围</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="range" minDate="2024-05-10" maxDate="2024-05-20" view-start="2024-01" view-end="2024-12" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -271,7 +274,7 @@
 <template>
     <ste-button @click="show = true">多选数量限制</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="multiple" :maxCount="5" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -300,7 +303,7 @@
 <template>
     <ste-button @click="show = true">范围数量限制</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar mode="range" :maxRange="5" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -327,7 +330,7 @@
 <template>
     <ste-button @click="show = true">默认选择日期</ste-button>
     <ste-popup v-model:show="show" height="60vh" position="bottom">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar :list="[Date.now()]" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -336,7 +339,7 @@
 
 ## 默认展示月份
 
-- 属性`defaultMonth`用于设置默认展示的月份，因为弹窗中的日历不在文档流，无法设置滚动距离，所以需要在弹窗动画结束之后手动设置默认展示的月份
+- 方法`showMonth`用于切换默认展示的月份。弹窗内配合 `:keepContent="false"` 使用时，日历在展开后才挂载，需在 `open-after` 回调中（等组件 ref 就绪后）调用
 
 ```html
 <script setup lang="ts">
@@ -361,7 +364,7 @@
 <template>
     <ste-button @click="show = true">默认展示月份</ste-button>
     <ste-popup v-model:show="show" position="bottom" height="60vh" @open-after="setViewMonth">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar ref="defaultMonth" minDate="2024-05-20" maxDate="2024-08-01" @confirm="handleConfirm" />
         </div>
     </ste-popup>
@@ -389,7 +392,7 @@
 <template>
     <ste-button @click="show = true">隐藏确定按钮</ste-button>
     <ste-popup v-model:show="show" position="bottom" height="60vh">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar minDate="2024-05-20" maxDate="2024-08-01" @select="handleConfirm" :showConfirm="false" />
         </div>
     </ste-popup>
@@ -416,7 +419,7 @@
 <template>
     <ste-button @click="show = true">只读</ste-button>
     <ste-popup v-model:show="show" position="bottom" height="60vh">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar minDate="2024-05-20" maxDate="2024-06-10" readonly :list="['2024-05-21']" />
         </div>
     </ste-popup>
@@ -443,7 +446,7 @@
 <template>
     <ste-button @click="show = true">隐藏背景月份</ste-button>
     <ste-popup v-model:show="show" position="bottom" height="60vh">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <ste-calendar :showMark="false" @select="handleConfirm" />
         </div>
     </ste-popup>
@@ -464,9 +467,9 @@
 
 ## 前后无限滚动 (虚拟长列表)
 
-- 属性`infinite`用于开启前后无限滚动模式，内部基于纯数学可预测高度的滑动窗口虚拟列表实现
-- 无论滚动跨度 10 年还是 100 年，页面中始终恒定仅渲染 5~7 个月份，内存开销极小且绝无 OOM 崩溃闪退风险
-- 属性`infiniteYears`用于设置默认单向前溯与后延的年份跨度（如设为 10 即向前 10 年、向后 10 年，共 20 年）
+- 虚拟滑动窗口默认开启（`virtualize=true`），无论默认 12 个月、10 年还是 100 年跨度，页面中始终恒定仅渲染视口及缓冲区的 5~7 个月份
+- 前后无限滚动模式默认开启（`infinite` 默认为 `true`），配合`infiniteYears`设置单向前溯与后延的年份跨度（默认 10，即向前 10 年、向后 10 年，共 20 年）。若只想展示固定月份范围，可将`infinite`设为`false`
+- 仅在个别端出现占位异常时，可将`virtualize`设为`false`回退为全量渲染（此时 12 个月会渲染约 441 个日期格子）
 
 ```html
 <script setup lang="ts">
@@ -483,7 +486,7 @@
 <template>
     <ste-button @click="show = true">前后无限滚动</ste-button>
     <ste-popup v-model:show="show" position="bottom" height="60vh">
-        <div style="padding-bottom: 20px; height: 100%">
+        <div style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
             <!-- 开启无限滚动，向前可滚动 10 年，向后可滚动 10 年 -->
             <ste-calendar infinite :infiniteYears="10" @confirm="handleConfirm" />
         </div>
@@ -535,7 +538,7 @@
         </template>
     </ste-select>
 
-    <ste-calendar @select="handleConfirm" weekendColor="#999" color="#09f" :signs="signs" :defaultDate="defaultDate" :monthCount="1" :showConfirm="false" :showTitle="false" />
+    <ste-calendar :infinite="false" @select="handleConfirm" weekendColor="#999" color="#09f" :signs="signs" :defaultDate="defaultDate" :monthCount="1" :showConfirm="false" :showTitle="false" />
 </template>
 ```
 

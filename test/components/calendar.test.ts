@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import Calendar from '../../src/uni_modules/stellar-ui-plus/components/ste-calendar/ste-calendar.vue';
+import utils from '../../src/uni_modules/stellar-ui-plus/utils/utils';
+import { resolveForcedScrollTop } from '../../src/uni_modules/stellar-ui-plus/components/ste-calendar/date';
 
 describe('Calendar Component', async () => {
 	const wrapper = mount(Calendar, {
@@ -110,31 +112,34 @@ describe('Calendar Component', async () => {
 	})
 	test('monthFormatter default value', async () => {
 		expect(wrapper.props('monthFormatter')).toBe('YYYY年MM月');
-		const monthText = wrapper.find('.month-text');
-		expect(monthText.text()).toBe('2022年01月');
+		// 目标月（defaultDate）必须落在渲染窗口内，且格式化正确
+		const texts = wrapper.findAll('.month-text').map(m => m.text());
+		expect(texts).toContain('2022年01月');
 	})
 	test('monthFormatter custom format and callback', async () => {
 		const customWrapper = mount(Calendar, {
 			props: {
 				minDate: '2024-05-01',
 				maxDate: '2024-05-31',
+				defaultDate: '2024-05-01',
 				monthFormatter: 'YYYY-MM',
 			},
 		});
 		await nextTick();
-		const monthText = customWrapper.find('.month-text');
-		expect(monthText.text()).toBe('2024-05');
+		const texts = customWrapper.findAll('.month-text').map(m => m.text());
+		expect(texts).toContain('2024-05');
 
 		const fnWrapper = mount(Calendar, {
 			props: {
 				minDate: '2024-05-01',
 				maxDate: '2024-05-31',
+				defaultDate: '2024-05-01',
 				monthFormatter: (d) => `Year ${d.year()} Month ${d.month() + 1}`,
 			},
 		});
 		await nextTick();
-		const fnMonthText = fnWrapper.find('.month-text');
-		expect(fnMonthText.text()).toBe('Year 2024 Month 5');
+		const fnTexts = fnWrapper.findAll('.month-text').map(m => m.text());
+		expect(fnTexts).toContain('Year 2024 Month 5');
 	})
 
 	test('virtual sliding window with large span (100 years / 1200 months)', async () => {
@@ -180,6 +185,61 @@ describe('Calendar Component', async () => {
 		// 即使前后扩展各 15 年（共 30 年 360 个月），DOM 节点恒定（至多 7 个月）
 		const months = infiniteWrapper.findAll('.month-item');
 		expect(months.length).toBeLessThanOrEqual(7);
+	})
+
+	test('infinite scroll is on by default and anchors current month', async () => {
+		const defaultWrapper = mount(Calendar);
+		await nextTick();
+		expect(defaultWrapper.props('infinite')).toBe(true);
+		const currentMonth = utils.dayjs().format('YYYY-MM');
+		// 当前年月必须落在首帧渲染窗口内（center ± buffer），而非列表顶部
+		const ids = defaultWrapper.findAll('.month-item').map(m => m.attributes('id'));
+		expect(ids).toContain(`month-${currentMonth}`);
+		expect(ids.length).toBeGreaterThan(0);
+		expect(ids.length).toBeLessThanOrEqual(7);
+	})
+
+	test('virtualize=false falls back to full render', async () => {
+		const fullWrapper = mount(Calendar, {
+			props: { virtualize: false, infinite: false, defaultDate: '2026-10-01' },
+		});
+		await nextTick();
+		expect(fullWrapper.findAll('.month-item').length).toBe(12);
+	})
+
+	test('virtual window keeps paddingTop in the same absolute coordinate system', async () => {
+		const wrapper = mount(Calendar, {
+			props: {
+				infinite: true,
+				infiniteYears: 10,
+				bufferCount: 2,
+				defaultDate: '2026-10-01',
+			},
+		});
+		await nextTick();
+		// 目标月必须落在渲染窗口内（center ± buffer），确保定位后视口能对准它
+		const ids = wrapper.findAll('.month-item').map(m => m.attributes('id'));
+		expect(ids).toContain('month-2026-10');
+		// paddingTop 必须大于 0（绝对坐标），与 scrollTop 共享坐标系，避免超界到空白区
+		const spacerStyle = wrapper.find('.virtual-spacer-top').attributes('style');
+		expect(spacerStyle).toMatch(/height: [1-9]\d*px/);
+	})
+
+	test('forced scroll-top nudges only when target equals current (mini program fix)', () => {
+		// 目标与当前相同：先写极小偏移制造真实变更，下一帧再写回目标
+		const same = resolveForcedScrollTop(44000, 44000);
+		expect(same.value).toBe(43998);
+		expect(same.needFollowUp).toBe(true);
+
+		// 目标与当前不同：直接写入目标，无需二次写回
+		const diff = resolveForcedScrollTop(0, 44000);
+		expect(diff.value).toBe(44000);
+		expect(diff.needFollowUp).toBe(false);
+
+		// 目标为 0 且当前也为 0：需正向偏移制造变更，不能仍是 0
+		const atTop = resolveForcedScrollTop(0, 0);
+		expect(atTop.value).toBe(2);
+		expect(atTop.needFollowUp).toBe(true);
 	})
 });
 

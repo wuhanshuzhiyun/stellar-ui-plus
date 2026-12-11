@@ -3,8 +3,6 @@ import utils from '../../utils/utils'
 import type { Dayjs } from '../../types'
 
 export default function useData() {
-  const initing = ref(true)
-  const setIniting = (val: boolean) => initing.value = val
   const startDate = ref<number | string | null>(null)
   const setStartDate = (val: number | string | null) => startDate.value = val
 
@@ -26,8 +24,6 @@ export default function useData() {
 
 
   return {
-    initing,
-    setIniting,
     startDate,
     setStartDate,
     endDate,

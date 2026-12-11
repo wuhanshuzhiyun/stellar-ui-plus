@@ -199,9 +199,9 @@
         },
         {
             "name": "infinite",
-            "description": "是否开启前后无限滚动模式（基于虚拟滑动窗口，无论跨度多少年均恒定极低内存开销）",
+            "description": "是否开启前后无限滚动模式（默认开启，基于虚拟滑动窗口，无论跨度多少年均恒定极低内存开销）",
             "type": "boolean",
-            "default": false
+            "default": true
         },
         {
             "name": "infiniteYears",
@@ -214,6 +214,12 @@
             "description": "虚拟列表可视区域上下预渲染的月份缓冲区数量",
             "type": "number",
             "default": 3
+        },
+        {
+            "name": "virtualize",
+            "description": "是否启用虚拟滑动窗口（任意月份数仅渲染视口及缓冲区，设为 false 回退全量渲染）",
+            "type": "boolean",
+            "default": true
         },
         {
 

@@ -115,7 +115,7 @@ const handleInputConfirm = (v?: string | number | undefined) => {
     </view>
     <view class="action-popup">
         <ste-popup v-model:show="show" height="60vh" position="bottom" round>
-            <view style="padding-bottom: 20px; height: 100%">
+            <view style="padding-bottom: 20px; height: 100%; box-sizing: border-box">
                 <ste-calendar :mode="calendarType" @confirm="handleConfirm" :list="calendarValues" />
             </view>
         </ste-popup>

@@ -103,7 +103,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ]
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽"
+            }
+        ]
     },
     "app-update": {
         "site": "ste-app-update",
@@ -195,7 +202,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "arcbar-chart": {
         "site": "ste-arcbar-chart",
@@ -453,7 +462,15 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "version": "1.25.21",
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "getImage",
+                "description": "获取图表图片地址，异步方法，需在图表绘制后调用",
+                "returnValue": "Promise<string>"
+            }
+        ],
+        "slots": []
     },
     "area-chart": {
         "site": "ste-area-chart",
@@ -701,7 +718,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "badge": {
         "site": "ste-badge",
@@ -798,7 +817,18 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": false
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽"
+            },
+            {
+                "name": "content",
+                "description": "自定义徽标内容"
+            }
+        ]
     },
     "bar-chart": {
         "site": "ste-bar-chart",
@@ -1029,7 +1059,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "barcode": {
         "site": "ste-barcode",
@@ -1075,7 +1107,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "button": {
         "site": "ste-button",
@@ -1317,6 +1351,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽"
+            }
         ]
     },
     "calendar": {
@@ -1517,6 +1558,30 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "type": "boolean",
                 "default": "true",
                 "version": "1.22.27"
+            },
+            {
+                "name": "infinite",
+                "description": "是否开启前后无限滚动模式（默认开启，基于虚拟滑动窗口，无论跨度多少年均恒定极低内存开销）",
+                "type": "boolean",
+                "default": true
+            },
+            {
+                "name": "infiniteYears",
+                "description": "无限滚动模式下预设的单向年份跨度（如设为 10 即向前 10 年、向后 10 年）",
+                "type": "number",
+                "default": 10
+            },
+            {
+                "name": "bufferCount",
+                "description": "虚拟列表可视区域上下预渲染的月份缓冲区数量",
+                "type": "number",
+                "default": 3
+            },
+            {
+                "name": "virtualize",
+                "description": "是否启用虚拟滑动窗口（任意月份数仅渲染视口及缓冲区，设为 false 回退全量渲染）",
+                "type": "boolean",
+                "default": true
             }
         ],
         "events": [
@@ -1557,7 +1622,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "showMonth",
+                "description": "设置默认展示的月份"
+            }
+        ],
+        "slots": []
     },
     "category": {
         "site": "ste-category",
@@ -1590,7 +1662,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "checkbox": {
         "site": "ste-checkbox",
@@ -1743,13 +1817,181 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "复选框文本内容",
+                "params": [
+                    {
+                        "name": "{ checked: boolean, disabled: boolean, readonly: boolean }",
+                        "description": ""
+                    }
+                ]
+            },
+            {
+                "name": "icon",
+                "description": "复选框图标",
+                "params": [
+                    {
+                        "name": "{ checked: boolean, disabled: boolean, readonly: boolean }",
+                        "description": ""
+                    }
+                ]
+            }
         ]
     },
-    "ste-checkbox-group": {
+    "checkbox-group": {
         "site": "ste-checkbox-group",
         "attr": [
-            ""
-        ]
+            "value=''"
+        ],
+        "props": [
+            {
+                "name": "value",
+                "description": "当前选中值（支持v-model双向绑定）",
+                "type": "Array"
+            },
+            {
+                "name": "direction",
+                "description": "排列方式",
+                "type": "String",
+                "default": "row",
+                "values": [
+                    {
+                        "name": "column",
+                        "description": "横向"
+                    },
+                    {
+                        "name": "row",
+                        "description": "纵向"
+                    }
+                ]
+            },
+            {
+                "name": "disabled",
+                "description": "是否禁用",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "readonly",
+                "description": "只读 (不置灰)",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "shape",
+                "description": "形状",
+                "type": "String",
+                "default": "circle",
+                "values": [
+                    {
+                        "name": "circle",
+                        "description": "圆形"
+                    },
+                    {
+                        "name": "squar",
+                        "description": "方形"
+                    }
+                ]
+            },
+            {
+                "name": "iconSize",
+                "description": "图标大小，单位rpx",
+                "type": "Number/String",
+                "default": 36
+            },
+            {
+                "name": "checkedColor",
+                "description": "选中状态的图标颜色",
+                "type": "String",
+                "default": "#0090FF"
+            },
+            {
+                "name": "textPosition",
+                "description": "文本的位置",
+                "type": "String",
+                "default": "right",
+                "values": [
+                    {
+                        "name": "right",
+                        "description": "右"
+                    },
+                    {
+                        "name": "left",
+                        "description": "左"
+                    }
+                ]
+            },
+            {
+                "name": "textSize",
+                "description": "文本字体大小，单位rpx",
+                "type": "Number/String",
+                "default": 25
+            },
+            {
+                "name": "textlnactiveColor",
+                "description": "未选中文本颜色",
+                "type": "String",
+                "default": "#000000"
+            },
+            {
+                "name": "textActiveColor",
+                "description": "选中文本颜色",
+                "type": "String",
+                "default": "#000000"
+            },
+            {
+                "name": "textDisabled",
+                "description": "禁用文本点击",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "max",
+                "description": "最大可选数，0 为无限制",
+                "type": "Number",
+                "default": 0
+            },
+            {
+                "name": "marginLeft",
+                "description": "左边距,单位rpx",
+                "type": "Number/String",
+                "default": 0,
+                "version": "v1.10.0"
+            },
+            {
+                "name": "marginRight",
+                "description": "右边距,单位rpx",
+                "type": "Number/String",
+                "default": 0,
+                "version": "v1.10.0"
+            },
+            {
+                "name": "columnGap",
+                "description": "复选框和文本间距，单位rpx",
+                "type": "Number/String",
+                "default": 16,
+                "version": "v1.10.0"
+            }
+        ],
+        "events": [
+            {
+                "name": "change",
+                "description": "当绑定值变化时触发的事件",
+                "params": [
+                    {
+                        "name": "value",
+                        "description": "改变后的绑定值"
+                    }
+                ],
+                "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": []
     },
     "code-input": {
         "site": "ste-code-input",
@@ -1861,7 +2103,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "column-chart": {
         "site": "ste-column-chart",
@@ -2089,7 +2333,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "comment": {
         "site": "ste-comment",
@@ -2116,7 +2362,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "[]"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "coupon-list": {
         "site": "ste-coupon-list",
@@ -2200,6 +2448,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "position",
+                "description": "在任意位置插入内容"
             }
         ]
     },
@@ -2452,6 +2707,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "弹窗标题插槽"
+            }
         ]
     },
     "date-picker": {
@@ -2609,7 +2871,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "date-user": {
         "site": "ste-date-user",
@@ -2646,7 +2910,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": ""
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "desc",
+                "description": "用户描述"
+            }
+        ]
     },
     "drag": {
         "site": "ste-drag",
@@ -2709,6 +2980,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "拖拽内容"
             }
         ]
     },
@@ -2776,6 +3054,35 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "item",
+                "description": "单个拖拽项内容",
+                "params": [
+                    {
+                        "name": "item",
+                        "description": "当前项数据"
+                    },
+                    {
+                        "name": "index",
+                        "description": "当前项索引"
+                    },
+                    {
+                        "name": "dragging",
+                        "description": "当前是否处于拖拽中"
+                    },
+                    {
+                        "name": "dragIndex",
+                        "description": "当前拖拽项索引"
+                    },
+                    {
+                        "name": "insertIndex",
+                        "description": "当前插入位置索引"
+                    }
+                ]
             }
         ]
     },
@@ -2916,12 +3223,76 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "内容插槽",
+                "params": []
+            },
+            {
+                "name": "icon",
+                "description": "选中项对应的图标(type为block生效）",
+                "params": []
+            }
         ]
     },
-    "ste-dropdown-menu-item": {
+    "dropdown-menu-item": {
         "site": "ste-dropdown-menu-item",
         "attr": [
-            ""
+            "value=''"
+        ],
+        "props": [
+            {
+                "name": "value",
+                "description": "选中项对应的值",
+                "type": "String"
+            },
+            {
+                "name": "title",
+                "description": "选中项对应的标题",
+                "type": "String"
+            },
+            {
+                "name": "disabled",
+                "description": "是否禁用",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "readonly",
+                "description": "只读（不置灰）",
+                "type": "Boolean",
+                "default": false
+            }
+        ],
+        "events": [
+            {
+                "name": "click",
+                "description": "选中时触发(可拦截选中)",
+                "params": [
+                    {
+                        "name": "value",
+                        "description": "当前的绑定值, `suspend`：调用暂停读取, `next`：后续的事件执行"
+                    }
+                ],
+                "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "内容插槽",
+                "params": []
+            },
+            {
+                "name": "title",
+                "description": "标题插槽",
+                "params": [],
+                "version": "1.21.0"
+            }
         ]
     },
     "filter-tool": {
@@ -3024,6 +3395,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "description": "点击蒙层关闭了弹窗后触发",
                 "params": [],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "自定义下拉菜单的触发区域"
+            },
+            {
+                "name": "content",
+                "description": "自定义筛选菜单内容，替换 custom-menu-box 内的默认内容"
             }
         ]
     },
@@ -3143,6 +3525,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "subhead",
+                "description": "组件头部副标题插槽（若副标题有表情/图片等，请使用插槽）"
+            },
+            {
+                "name": "header-right",
+                "description": "组件头部右侧插槽（替换右侧`更多`）"
             }
         ]
     },
@@ -3374,7 +3767,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "goods-info": {
         "site": "ste-goods-info",
@@ -3695,6 +4090,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，在编码下方出现的其他内容"
+            },
+            {
+                "name": "stepper",
+                "description": "步进器位置插槽，使用该插槽后将替换掉步进器"
+            }
         ]
     },
     "goods-list": {
@@ -3732,7 +4138,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "[]"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "method",
+                "description": "标题栏右侧操作插槽"
+            }
+        ]
     },
     "guide-qa": {
         "site": "ste-guide-qa",
@@ -3803,6 +4216,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "prefix-q",
+                "description": "问题前缀"
+            },
+            {
+                "name": "prefix-a",
+                "description": "答案前缀"
             }
         ]
     },
@@ -3883,7 +4307,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "image": {
         "site": "ste-image",
@@ -4074,12 +4500,51 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "loading",
+                "description": "加载中内容插槽"
+            },
+            {
+                "name": "error",
+                "description": "加载失败内容插槽"
+            }
         ]
     },
-    "ste-index-item": {
+    "index-item": {
         "site": "ste-index-item",
         "attr": [
-            ""
+            "title=''"
+        ],
+        "props": [
+            {
+                "name": "title",
+                "description": "分组标题，这是必需的",
+                "type": "String",
+                "default": "\"\""
+            },
+            {
+                "name": "list",
+                "description": "分组字符串列表",
+                "type": "Array<String>",
+                "default": "\"\""
+            }
+        ],
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "自定义列表内容",
+                "params": []
+            },
+            {
+                "name": "title",
+                "description": "自定义标题内容",
+                "params": []
+            }
         ]
     },
     "index-list": {
@@ -4141,6 +4606,19 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "初始化锚点信息，在渲染完成后调用"
+            }
+        ],
+        "slots": [
+            {
+                "name": "default",
+                "description": "自定义列表内容",
+                "params": []
             }
         ]
     },
@@ -4438,6 +4916,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "prefix",
+                "description": "输入框前置内容"
+            },
+            {
+                "name": "suffix",
+                "description": "输入框后置内容"
+            }
         ]
     },
     "line-chart": {
@@ -4666,7 +5155,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "loading": {
         "site": "ste-loading",
@@ -4721,7 +5212,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": false
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "login": {
         "site": "ste-login",
@@ -4887,6 +5380,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "header",
+                "description": "头部内容"
+            }
         ]
     },
     "login-info": {
@@ -4985,7 +5485,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "params": [],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "marquee": {
         "site": "ste-marquee",
@@ -5099,6 +5601,44 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "description": "一轮播放完成时触发",
                 "type": ""
             }
+        ],
+        "methods": [
+            {
+                "name": "play",
+                "description": "开始播放"
+            },
+            {
+                "name": "pause",
+                "description": "暂停播放"
+            },
+            {
+                "name": "resume",
+                "description": "恢复播放"
+            },
+            {
+                "name": "stop",
+                "description": "停止播放并回到初始位置"
+            }
+        ],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，自定义整个内容区域"
+            },
+            {
+                "name": "item",
+                "description": "自定义单项内容",
+                "params": [
+                    {
+                        "name": "item",
+                        "description": "数据项对象"
+                    },
+                    {
+                        "name": "index",
+                        "description": "数据项索引"
+                    }
+                ]
+            }
         ]
     },
     "media-preview": {
@@ -5207,6 +5747,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽：图片底部居中展示"
+            }
         ]
     },
     "message-box": {
@@ -5294,7 +5841,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": null
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "navbar": {
         "site": "ste-navbar",
@@ -5431,6 +5980,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "导航栏内容"
+            }
         ]
     },
     "notice-bar": {
@@ -5559,6 +6115,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "leftIcon",
+                "description": "左边图标的插槽"
+            },
+            {
+                "name": "rightIcon",
+                "description": "右边图标的插槽"
             }
         ]
     },
@@ -5780,6 +6347,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "弹窗标题插槽"
+            },
+            {
+                "name": "header",
+                "description": "在键盘上方显示的内容"
+            }
         ]
     },
     "order-card": {
@@ -5915,13 +6493,110 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
-    "ste-picker": {
+    "picker": {
         "site": "ste-picker",
         "attr": [
-            ""
-        ]
+            "columns=''"
+        ],
+        "props": [
+            {
+                "name": "columns",
+                "description": "选择器数据，二维数组，每列一个数组",
+                "type": "string[][]",
+                "default": []
+            },
+            {
+                "name": "itemHeight",
+                "description": "选项高度，单位px",
+                "type": "string | number",
+                "default": 44
+            },
+            {
+                "name": "visibleItemCount",
+                "description": "可见选项个数",
+                "type": "string | number",
+                "default": 5
+            },
+            {
+                "name": "showToolbar",
+                "description": "是否显示顶部标题栏",
+                "type": "boolean",
+                "default": true
+            },
+            {
+                "name": "title",
+                "description": "顶部栏标题",
+                "type": "string",
+                "default": ""
+            },
+            {
+                "name": "cancelText",
+                "description": "取消按钮文字",
+                "type": "string",
+                "default": "取消"
+            },
+            {
+                "name": "cancelColor",
+                "description": "取消按钮文字颜色",
+                "type": "string",
+                "default": "#969799"
+            },
+            {
+                "name": "confirmText",
+                "description": "确认按钮文字",
+                "type": "string",
+                "default": "确认"
+            },
+            {
+                "name": "confirmColor",
+                "description": "确认按钮文字颜色",
+                "type": "string",
+                "default": "#0090FF"
+            },
+            {
+                "name": "defaultIndex",
+                "description": "默认选中项下标（数组，与各列一一对应）",
+                "type": "number[]",
+                "default": []
+            },
+            {
+                "name": "rootClass",
+                "description": "根节点自定义类名",
+                "type": "string",
+                "default": ""
+            }
+        ],
+        "events": [
+            {
+                "name": "change",
+                "description": "选项变化时触发",
+                "params": [
+                    {
+                        "name": "changeObj",
+                        "description": "当前选中项信息对象"
+                    }
+                ],
+                "type": ""
+            },
+            {
+                "name": "cancel",
+                "description": "点击取消按钮时触发",
+                "params": [],
+                "type": ""
+            },
+            {
+                "name": "confirm",
+                "description": "点击确认按钮时触发",
+                "params": [],
+                "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": []
     },
     "pie-chart": {
         "site": "ste-pie-chart",
@@ -6152,7 +6827,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "popup": {
         "site": "ste-popup",
@@ -6290,6 +6967,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "description": "点击遮罩时触发",
                 "params": [],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "内容部分插槽"
             }
         ]
     },
@@ -6453,7 +7137,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "progress": {
         "site": "ste-progress",
@@ -6540,7 +7226,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "{}"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "进度条内容"
+            }
+        ]
     },
     "qrcode": {
         "site": "ste-qrcode",
@@ -6598,7 +7291,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "radio": {
         "site": "ste-radio",
@@ -6750,13 +7445,175 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "单选框文本内容",
+                "params": [
+                    {
+                        "name": "{ checked: boolean, disabled: boolean, readonly: boolean }",
+                        "description": ""
+                    }
+                ]
+            },
+            {
+                "name": "icon",
+                "description": "单选框图标",
+                "params": [
+                    {
+                        "name": "{ checked: boolean, disabled: boolean, readonly: boolean }",
+                        "description": ""
+                    }
+                ]
+            }
         ]
     },
-    "ste-radio-group": {
+    "radio-group": {
         "site": "ste-radio-group",
         "attr": [
-            ""
-        ]
+            "value=''"
+        ],
+        "props": [
+            {
+                "name": "value",
+                "description": "当前选中值（支持v-model双向绑定）",
+                "type": "String"
+            },
+            {
+                "name": "direction",
+                "description": "排列方式",
+                "type": "String",
+                "default": "column",
+                "values": [
+                    {
+                        "name": "row",
+                        "description": "横向"
+                    },
+                    {
+                        "name": "column",
+                        "description": "纵向"
+                    }
+                ]
+            },
+            {
+                "name": "disabled",
+                "description": "是否禁用",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "readonly",
+                "description": "只读 (不置灰)",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "shape",
+                "description": "形状",
+                "type": "String",
+                "default": "circle",
+                "values": [
+                    {
+                        "name": "circle",
+                        "description": "圆形"
+                    },
+                    {
+                        "name": "squar",
+                        "description": "方形"
+                    }
+                ]
+            },
+            {
+                "name": "iconSize",
+                "description": "图标大小，单位rpx",
+                "type": "Number/String",
+                "default": 36
+            },
+            {
+                "name": "checkedColor",
+                "description": "选中状态的图标颜色",
+                "type": "String",
+                "default": "#0090FF"
+            },
+            {
+                "name": "textPosition",
+                "description": "文本的位置",
+                "type": "String",
+                "default": "right",
+                "values": [
+                    {
+                        "name": "right",
+                        "description": "右"
+                    },
+                    {
+                        "name": "left",
+                        "description": "左"
+                    }
+                ]
+            },
+            {
+                "name": "textSize",
+                "description": "文本字体大小，单位rpx",
+                "type": "Number/String",
+                "default": 25
+            },
+            {
+                "name": "textlnactiveColor",
+                "description": "未选中文本颜色",
+                "type": "String",
+                "default": "#000000"
+            },
+            {
+                "name": "textActiveColor",
+                "description": "选中文本颜色",
+                "type": "String",
+                "default": "#000000"
+            },
+            {
+                "name": "textDisabled",
+                "description": "禁用文本点击",
+                "type": "Boolean",
+                "default": false
+            },
+            {
+                "name": "marginLeft",
+                "description": "左边距,单位rpx",
+                "type": "Number/String",
+                "default": 0,
+                "version": "v1.10.0"
+            },
+            {
+                "name": "marginRight",
+                "description": "右边距,单位rpx",
+                "type": "Number/String",
+                "default": 0,
+                "version": "v1.10.0"
+            },
+            {
+                "name": "columnGap",
+                "description": "单选框和文本间距，单位rpx",
+                "type": "Number/String",
+                "default": 16,
+                "version": "v1.10.0"
+            }
+        ],
+        "events": [
+            {
+                "name": "change",
+                "description": "当绑定值变化时触发的事件",
+                "params": [
+                    {
+                        "name": "value",
+                        "description": "改变后的绑定值"
+                    }
+                ],
+                "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": []
     },
     "rate": {
         "site": "ste-rate",
@@ -6849,7 +7706,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "read-more": {
         "site": "ste-read-more",
@@ -6917,6 +7776,18 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "重新初始化组件内部高度计算过程，如果是异步获取内容需要用到"
+            }
+        ],
+        "slots": [
+            {
+                "name": "default",
+                "description": "单选框文本内容"
+            }
         ]
     },
     "rich-text": {
@@ -6958,7 +7829,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": false
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "ring-chart": {
         "site": "ste-ring-chart",
@@ -7201,7 +8074,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "<a href=\"https://www.ucharts.cn/v2/#/document/index\" target=\"_blank\">文档地址</a>"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "scroll-to": {
         "site": "ste-scroll-to",
@@ -7234,12 +8109,27 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "初始化元素信息，请在渲染完成后调用"
+            }
+        ],
+        "slots": []
     },
-    "ste-scroll-to-item": {
+    "scroll-to-item": {
         "site": "ste-scroll-to-item",
-        "attr": [
-            ""
+        "attr": [],
+        "props": [],
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，自定义子项内容",
+                "params": []
+            }
         ]
     },
     "search": {
@@ -7487,6 +8377,17 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "prefix",
+                "description": "输入框前插槽"
+            },
+            {
+                "name": "suffix",
+                "description": "输入框后插槽"
+            }
         ]
     },
     "search-box": {
@@ -7571,7 +8472,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "select": {
         "site": "ste-select",
@@ -7884,7 +8787,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "select-order": {
         "site": "ste-select-order",
@@ -7961,7 +8866,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "select-seat": {
         "site": "ste-select-seat",
@@ -8037,7 +8944,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "signature": {
         "site": "ste-signature",
@@ -8131,7 +9040,42 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "clear",
+                "description": "清空画布"
+            },
+            {
+                "name": "back",
+                "description": "回退"
+            },
+            {
+                "name": "save",
+                "description": "保存为图片",
+                "params": [
+                    {
+                        "name": "成功回调函数",
+                        "description": "(base64)=>void"
+                    },
+                    {
+                        "name": "失败回调函数",
+                        "description": "(err)=>void"
+                    }
+                ]
+            },
+            {
+                "name": "output",
+                "description": "自定义输出",
+                "params": [
+                    {
+                        "name": "Options",
+                        "description": "{orientation:string;success:(base64)=>void;fail:(err)=>void}"
+                    }
+                ]
+            }
+        ],
+        "slots": []
     },
     "simple-calendar": {
         "site": "ste-simple-calendar",
@@ -8205,7 +9149,28 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "setDate",
+                "description": "设置当前展示日期",
+                "params": [
+                    {
+                        "name": "data",
+                        "description": "number / string / Date"
+                    }
+                ]
+            },
+            {
+                "name": "getDateInfo",
+                "description": "获取当前日期信息"
+            },
+            {
+                "name": "today",
+                "description": "重置为今天"
+            }
+        ],
+        "slots": []
     },
     "skeleton": {
         "site": "ste-skeleton",
@@ -8244,7 +9209,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "text"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽"
+            }
+        ]
     },
     "slide-verify": {
         "site": "ste-slide-verify",
@@ -8383,7 +9355,18 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "重新计算轨道宽度并同步状态"
+            },
+            {
+                "name": "reset",
+                "description": "重置验证状态"
+            }
+        ],
+        "slots": []
     },
     "slider": {
         "site": "ste-slider",
@@ -8513,12 +9496,68 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "button",
+                "description": "自定义滑块按钮"
+            },
+            {
+                "name": "leftButton",
+                "description": "自定义左侧滑块按钮（范围选择下）"
+            },
+            {
+                "name": "rightButton",
+                "description": "自定义右侧滑块按钮（范围选择下）"
+            }
         ]
     },
-    "ste-step": {
+    "step": {
         "site": "ste-step",
         "attr": [
-            ""
+            "title=''"
+        ],
+        "props": [
+            {
+                "name": "title",
+                "description": "流程步骤的标题",
+                "type": "String"
+            },
+            {
+                "name": "description",
+                "description": "流程步骤的描述性文字(支持 html 结构)",
+                "type": "String"
+            },
+            {
+                "name": "icon",
+                "description": "图标",
+                "type": "String"
+            },
+            {
+                "name": "status",
+                "description": "步骤状态",
+                "type": "String"
+            }
+        ],
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "title",
+                "description": "步骤标题",
+                "params": []
+            },
+            {
+                "name": "content",
+                "description": "步骤内容",
+                "params": []
+            },
+            {
+                "name": "icon",
+                "description": "步骤图标",
+                "params": []
+            }
         ]
     },
     "stepper": {
@@ -8774,7 +9813,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "steps": {
         "site": "ste-steps",
@@ -8837,7 +9878,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "sticky": {
         "site": "ste-sticky",
@@ -8899,7 +9942,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "swipe-action": {
         "site": "ste-swipe-action",
@@ -8956,6 +10001,12 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "description": "是否显示右侧图标",
                 "type": "boolean",
                 "default": false
+            },
+            {
+                "name": "autoClose",
+                "description": "是否自动关闭其他swipe",
+                "type": "Boolean",
+                "default": true
             }
         ],
         "events": [
@@ -8981,7 +10032,24 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "open",
+                "description": "打开滑块，参数为方向",
+                "params": [
+                    {
+                        "name": "direction",
+                        "description": "left / right：需要打开的方向，默认同 mode"
+                    }
+                ]
+            },
+            {
+                "name": "close",
+                "description": "关闭滑块"
+            }
+        ],
+        "slots": []
     },
     "swipe-action-group": {
         "site": "ste-swipe-action-group",
@@ -9073,7 +10141,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "swiper": {
         "site": "ste-swiper",
@@ -9220,12 +10290,33 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "初始化轮播信息，在渲染完成后调用"
+            }
+        ],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，请传入`ste-swiper-item`标签列表",
+                "params": []
+            }
         ]
     },
-    "ste-swiper-item": {
+    "swiper-item": {
         "site": "ste-swiper-item",
-        "attr": [
-            ""
+        "attr": [],
+        "props": [],
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，在插槽中的内容会展示在标签内容区域",
+                "params": []
+            }
         ]
     },
     "switch": {
@@ -9300,7 +10391,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "tab": {
         "site": "ste-tab",
@@ -9358,7 +10451,21 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": false
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，在插槽中的内容会展示在标签内容区域",
+                "params": []
+            },
+            {
+                "name": "header-suffix",
+                "description": "tab栏后缀插槽",
+                "params": [],
+                "version": "v1.22.20"
+            }
+        ]
     },
     "table": {
         "site": "ste-table",
@@ -9594,13 +10701,117 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "clearSelection",
+                "description": "用于多选表格，清空用户的选择"
+            },
+            {
+                "name": "toggleRowSelection",
+                "description": "用于多选表格，切换某一行的选中状态",
+                "params": [
+                    {
+                        "name": "row",
+                        "description": "需要选中行的数据"
+                    },
+                    {
+                        "name": "isTriggerSelectEvent",
+                        "description": "是否会触发表格的`select`事件"
+                    }
+                ]
+            },
+            {
+                "name": "toggleAllSelection",
+                "description": "用于多选表格，切换所有行的选中状态"
+            },
+            {
+                "name": "getSelection",
+                "description": "获取当前表格的选中状态的数据"
+            }
+        ],
+        "slots": []
     },
-    "ste-table-column": {
+    "table-column": {
         "site": "ste-table-column",
         "attr": [
-            ""
-        ]
+            "type=''"
+        ],
+        "props": [
+            {
+                "name": "type",
+                "description": "对应列的类型",
+                "type": "String",
+                "values": [
+                    {
+                        "name": "checkbox",
+                        "description": "显示多选框"
+                    },
+                    {
+                        "name": "radio",
+                        "description": "显示单选框"
+                    },
+                    {
+                        "name": "index",
+                        "description": "显示该行的索引（从 1 开始计算"
+                    }
+                ]
+            },
+            {
+                "name": "label",
+                "description": "显示的标题",
+                "type": "String"
+            },
+            {
+                "name": "prop",
+                "description": "对应列内容的字段名",
+                "type": "String"
+            },
+            {
+                "name": "width",
+                "description": "对应列的宽度",
+                "type": "String"
+            },
+            {
+                "name": "minWidth",
+                "description": "对应列的最小宽度",
+                "type": "String"
+            },
+            {
+                "name": "align",
+                "description": "对齐方式",
+                "type": "String",
+                "default": "left"
+            },
+            {
+                "name": "headerAlign",
+                "description": "表头对齐方式，若不设置该项，则使用表格的对齐方式",
+                "type": "String",
+                "default": "left",
+                "values": [
+                    {
+                        "name": "left",
+                        "description": "左对齐"
+                    },
+                    {
+                        "name": "center",
+                        "description": "居中对齐"
+                    },
+                    {
+                        "name": "right",
+                        "description": "右对齐"
+                    }
+                ]
+            },
+            {
+                "name": "customKey",
+                "description": "自定义唯一key值",
+                "type": "String"
+            }
+        ],
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "tabs": {
         "site": "ste-tabs",
@@ -9899,6 +11110,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "默认插槽，请传入`ste-tab`标签列表",
+                "params": []
+            }
         ]
     },
     "text": {
@@ -9930,7 +11149,14 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "type": "number"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "内容"
+            }
+        ]
     },
     "toast": {
         "site": "ste-toast",
@@ -10013,13 +11239,66 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "type": "() => void"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [
+            {
+                "name": "showToast",
+                "description": "提示打开函数",
+                "params": [
+                    {
+                        "name": "props",
+                        "description": "配置项"
+                    }
+                ]
+            },
+            {
+                "name": "hideToast",
+                "description": "关闭提示函数"
+            }
+        ],
+        "slots": []
     },
     "tooltip": {
         "site": "ste-tooltip",
         "attr": [],
         "props": [],
-        "events": []
+        "events": [],
+        "methods": [
+            {
+                "name": "showTooltip",
+                "description": "在目标元素旁显示气泡提示（可通过 useTooltip() 或 ref 实例调用）",
+                "params": [
+                    {
+                        "name": "text",
+                        "description": "气泡提示的文字内容"
+                    },
+                    {
+                        "name": "instance",
+                        "description": "触发元素所在的组件实例（getCurrentInstance()）"
+                    },
+                    {
+                        "name": "selector",
+                        "description": "触发元素的选择器，如 '.target-btn'"
+                    },
+                    {
+                        "name": "placement",
+                        "description": "弹出方向，可选 top | bottom，默认 top"
+                    },
+                    {
+                        "name": "maxWidth",
+                        "description": "气泡最大宽度，默认 60vw"
+                    }
+                ],
+                "returnValue": "void"
+            },
+            {
+                "name": "hideTooltip",
+                "description": "隐藏当前气泡提示",
+                "params": [],
+                "returnValue": "void"
+            }
+        ],
+        "slots": []
     },
     "touch-swipe": {
         "site": "ste-touch-swipe",
@@ -10104,13 +11383,31 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "初始化元素信息，请在渲染完成后调用"
+            }
+        ],
+        "slots": []
     },
-    "ste-touch-swipe-item": {
+    "touch-swipe-item": {
         "site": "ste-touch-swipe-item",
         "attr": [
-            ""
-        ]
+            "disabled=''"
+        ],
+        "props": [
+            {
+                "name": "disabled",
+                "description": "是否禁用当前子元素（禁用后无法滑动到当前子元素）",
+                "type": "Boolean",
+                "default": false
+            }
+        ],
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "tour": {
         "site": "ste-tour",
@@ -10241,7 +11538,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [],
+        "slots": []
     },
     "tree": {
         "site": "ste-tree",
@@ -10349,7 +11648,26 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
-        ]
+        ],
+        "methods": [
+            {
+                "name": "init",
+                "description": "初始化方法，若`options`改变时页面没有更新，可调用此方法重现渲染"
+            },
+            {
+                "name": "open",
+                "description": "打开指定节点"
+            },
+            {
+                "name": "close",
+                "description": "关闭指定节点"
+            },
+            {
+                "name": "search",
+                "description": "节点搜索"
+            }
+        ],
+        "slots": []
     },
     "upload": {
         "site": "ste-upload",
@@ -10655,6 +11973,27 @@ export const componentMap: Record<string, ComponentDesc> = {
                 ],
                 "type": ""
             }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "default",
+                "description": "上传按钮"
+            },
+            {
+                "name": "preview-cover",
+                "description": "每一份文件的预览图层样式",
+                "params": [
+                    {
+                        "name": "file",
+                        "description": "当前文件"
+                    }
+                ]
+            },
+            {
+                "name": "media-preview",
+                "description": "图片放大预览（媒体预览组件带默认插槽）"
+            }
         ]
     },
     "user-info": {
@@ -10802,6 +12141,13 @@ export const componentMap: Record<string, ComponentDesc> = {
                     }
                 ],
                 "type": ""
+            }
+        ],
+        "methods": [],
+        "slots": [
+            {
+                "name": "desc",
+                "description": "用户描述"
             }
         ]
     },
@@ -11030,7 +12376,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "default": "false"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     },
     "watermark": {
         "site": "ste-watermark",
@@ -11120,7 +12468,9 @@ export const componentMap: Record<string, ComponentDesc> = {
                 "version": "v1.18.3"
             }
         ],
-        "events": []
+        "events": [],
+        "methods": [],
+        "slots": []
     }
 }
     
